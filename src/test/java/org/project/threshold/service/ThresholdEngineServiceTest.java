@@ -9,6 +9,7 @@ import org.project.alarm.service.AlarmService;
 import org.project.catalog.model.Device;
 import org.project.enums.Operator;
 import org.project.enums.Severity;
+import org.project.enums.ValueType;
 import org.project.metric.model.MetricType;
 import org.project.threshold.model.ThresholdRule;
 import org.project.threshold.repository.ThresholdRuleRepository;
@@ -33,12 +34,12 @@ class ThresholdEngineServiceTest {
 
   @Test
   void evaluate_ShouldOpenAlarm_WhenValueExceedsThreshold() {
-    // Given
     Device device = new Device();
     device.setId(1L);
     MetricType metricType = new MetricType();
     metricType.setId(1L);
     metricType.setCode("CPU_LOAD");
+    metricType.setValueType(ValueType.NUMBER);
 
     ThresholdRule rule = new ThresholdRule();
     rule.setId(1L);
@@ -48,10 +49,8 @@ class ThresholdEngineServiceTest {
 
     when(ruleRepository.findByMetricTypeIdAndEnabledTrue(1L)).thenReturn(List.of(rule));
 
-    // When: значение 85 > 80
     engine.evaluate(device, metricType, new BigDecimal("85"), null, null);
 
-    // Then: аларм создан
     verify(alarmService, times(1)).openAlarm(
             eq(device), eq(metricType), eq(rule), anyString());
     verify(alarmService, never()).resolveByRule(anyLong(), anyLong());
@@ -59,12 +58,12 @@ class ThresholdEngineServiceTest {
 
   @Test
   void evaluate_ShouldResolveAlarm_WhenValueReturnsToNormal() {
-    // Given
     Device device = new Device();
     device.setId(1L);
     MetricType metricType = new MetricType();
     metricType.setId(1L);
     metricType.setCode("CPU_LOAD");
+    metricType.setValueType(ValueType.NUMBER);
 
     ThresholdRule rule = new ThresholdRule();
     rule.setId(1L);
@@ -73,28 +72,24 @@ class ThresholdEngineServiceTest {
 
     when(ruleRepository.findByMetricTypeIdAndEnabledTrue(1L)).thenReturn(List.of(rule));
 
-    // When: значение 50 < 80 (в норме)
     engine.evaluate(device, metricType, new BigDecimal("50"), null, null);
 
-    // Then: аларм закрыт
     verify(alarmService, times(1)).resolveByRule(1L, 1L);
     verify(alarmService, never()).openAlarm(any(), any(), any(), anyString());
   }
 
   @Test
   void evaluate_ShouldNotDoAnything_WhenNoRules() {
-    // Given
     Device device = new Device();
     device.setId(1L);
     MetricType metricType = new MetricType();
     metricType.setId(1L);
+    metricType.setValueType(ValueType.NUMBER);
 
     when(ruleRepository.findByMetricTypeIdAndEnabledTrue(1L)).thenReturn(List.of());
 
-    // When
     engine.evaluate(device, metricType, new BigDecimal("85"), null, null);
 
-    // Then
     verify(alarmService, never()).openAlarm(any(), any(), any(), anyString());
     verify(alarmService, never()).resolveByRule(anyLong(), anyLong());
   }
