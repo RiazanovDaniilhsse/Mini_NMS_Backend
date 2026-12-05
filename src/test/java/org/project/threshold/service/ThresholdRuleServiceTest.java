@@ -109,7 +109,7 @@ class ThresholdRuleServiceTest {
     dto.setDeviceTypeId(1L);
     dto.setMetricTypeId(1L);
     dto.setComparator(Operator.GT);
-    dto.setThresholdValue(new BigDecimal("85.0"));
+    dto.setNumericValue(new BigDecimal("85.0"));
     dto.setSeverity(Severity.WARNING);
     dto.setDurationSec(60);
     dto.setEnabled(true);
